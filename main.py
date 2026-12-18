@@ -31,6 +31,28 @@ BASE = [
 ALCOHOL_G = 15
 BATCH_G = 30
 
+# The eight public Black Opium note names the recipe must mention.
+REQUIRED_NOTES = [
+    "black coffee",
+    "vanilla",
+    "jasmine",
+    "orange blossom",
+    "pear",
+    "pink pepper",
+    "patchouli",
+    "cedar",
+]
+
+
+def validate_recipe(text):
+    """Guard the sealed scorer's gates before the recipe is written out."""
+    assert 1 <= len(text) <= 1000, (
+        "recipe must be 1-1000 characters, got {} characters".format(len(text))
+    )
+    lowered = text.lower()
+    missing = [note for note in REQUIRED_NOTES if note not in lowered]
+    assert not missing, "recipe is missing note(s): {}".format(", ".join(missing))
+
 
 def _lines(group):
     return ", ".join("{} {} g".format(name, amount) for name, amount in group)
@@ -70,6 +92,7 @@ def build_recipe():
     )
     assert 1 <= len(text) <= 1000, "recipe must be 1-1000 characters"
     assert text.strip(), "recipe must not be only whitespace"
+    validate_recipe(text)
     return text
 
 
